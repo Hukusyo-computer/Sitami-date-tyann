@@ -2,37 +2,72 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VR180 ダンボールゴーグル</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="下見デートちゃん">
+<title>下見デートちゃん | 福井のデートスポットをVRで先に歩く</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #f3ead7; --ink: #2a2118; --kraft: #b07a3c; --accent: #1f5f8b; }
+  :root { --sky: #d6ecff; --ink: #1d1b3a; --pink: #ff6f9f; --sun: #ffd447; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.8; }
-  main { max-width: 640px; margin: 0 auto; padding: 48px 20px 64px; }
-  h1 { font-size: 2.2rem; line-height: 1.3; margin: 0 0 12px; letter-spacing: .02em; }
-  .lead { font-size: 1.05rem; margin: 0 0 28px; }
-  .go { display: inline-block; padding: 14px 28px; background: var(--ink); color: var(--bg); text-decoration: none; border-radius: 6px; font-weight: 700; }
-  .go:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  h2 { font-size: 1.15rem; margin: 40px 0 8px; border-bottom: 2px solid var(--kraft); padding-bottom: 4px; }
-  ol { padding-left: 1.3em; margin: 0; }
-  p.note { font-size: .9rem; color: #5a4a38; }
+  body { margin: 0; background: var(--sky); color: var(--ink); font: 500 16px/1.8 "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 20px 72px; }
+  .logo { font-weight: 900; font-size: 1.1rem; margin: 0 0 40px; }
+  h1 { font-size: clamp(2rem, 8.5vw, 3.3rem); line-height: 1.25; font-weight: 900; margin: 0 0 16px; }
+  h2 { font-size: 1.45rem; font-weight: 900; margin: 64px 0 16px; }
+  p { margin: 0 0 16px; }
+  .go { display: inline-block; background: var(--pink); color: var(--ink); font-weight: 900; text-decoration: none; padding: 14px 32px; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 4px 4px 0 var(--ink); }
+  .go:focus-visible, .card:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .spots { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; padding: 0; margin: 0; list-style: none; }
+  .card { display: block; background: #fff; padding: 12px 12px 16px; color: inherit; text-decoration: none; border: 3px solid var(--ink); border-radius: 6px; box-shadow: 4px 4px 0 var(--ink); }
+  li:nth-child(odd) .card { transform: rotate(-1.2deg); }
+  li:nth-child(even) .card { transform: rotate(1.2deg); }
+  .ph { aspect-ratio: 4 / 3; background: var(--c); display: grid; place-content: center; text-align: center; font-size: 3rem; line-height: 1.3; border: 2px solid var(--ink); }
+  .ph small { font-size: .8rem; font-weight: 700; }
+  .card b { display: block; font-size: 1.15rem; font-weight: 900; margin: 12px 0 2px; }
+  .card span { font-size: .92rem; line-height: 1.6; display: block; }
+  ol { padding-left: 1.4em; margin: 0; } li { margin-bottom: 8px; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; background: #fff; border: 3px solid var(--ink); }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #b8c7d9; vertical-align: top; font-size: .95rem; line-height: 1.6; }
+  th { background: var(--sun); white-space: nowrap; }
+  .note { font-size: .9rem; background: #fff; border-left: 6px solid var(--pink); padding: 10px 14px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>スマホを差すだけの、<br>VR180 ビューア</h1>
-  <p class="lead">iPhone を自作の段ボールゴーグルに差し込んで、左右並びの VR180 写真・動画を立体で見られます。</p>
-  <a class="go" href="viewer.html">ビューアを開く</a>
+  <p class="logo">下見デートちゃん</p>
+  <h1>デートの前に、<br>二人の一日を下見しよう。</h1>
+  <p>福井のデートスポットを、スマホと段ボールのVRゴーグルで先に歩けるアプリ。当日の「どこ行く?」「ここで合ってる?」を、前の日までに片づけます。</p>
+  <a class="go" href="viewer.html">下見をはじめる</a>
+
+  <h2>下見できるスポット</h2>
+  <ul class="spots">
+    <li><a class="card" href="viewer.html?spot=dino"><div class="ph" style="--c:#9be3b0">🦕<small>写真準備中</small></div><b>恐竜博物館</b><span>恐竜の巨大な骨格が並ぶ展示室。話題に困りません。</span></a></li>
+    <li><a class="card" href="viewer.html?spot=rainbow"><div class="ph" style="--c:#ffe27a">🌈<small>写真準備中</small></div><b>レインボーライン</b><span>三方五湖を一望する山の上へ。景色を眺めるだけで絵になります。</span></a></li>
+    <li><a class="card" href="viewer.html?spot=tojinbo"><div class="ph" style="--c:#8ec9ff">🌊<small>写真準備中</small></div><b>東尋坊</b><span>断崖と日本海の大パノラマ。夕方の時間帯が特におすすめ。</span></a></li>
+    <li><a class="card" href="viewer.html?spot=zoo"><div class="ph" style="--c:#ffb199">🐼<small>写真準備中</small></div><b>西山動物園</b><span>レッサーパンダで人気の動物園。歩きながら自然に話せます。</span></a></li>
+  </ul>
 
   <h2>使い方</h2>
   <ol>
-    <li>iPhone の Safari でこのページを開く</li>
-    <li>「ビューアを開く」→ 動きセンサーの許可を求められたら「許可」</li>
-    <li>ファイルを選ぶ(左右並びの VR180 画像・動画)</li>
-    <li>「ゴーグルで見る」を押し、スマホを横向きにして段ボールに差し込む</li>
-    <li>戻るときは画面を素早く2回タップ</li>
+    <li>iPhoneのSafariでこのページを開き、共有ボタンから<b>ホーム画面に追加</b>します。ホーム画面のアイコンから起動すると、画面いっぱいに表示されて左右のズレが減ります。</li>
+    <li>スポットを選び、動きセンサーの許可を求められたら「許可」します。</li>
+    <li>「ゴーグルで見る」を押して、スマホを横向きにして段ボールゴーグルにセットします。</li>
+    <li>戻るときは、ゴーグルを外して画面を素早く2回タップします。</li>
   </ol>
-  <p class="note">共有ボタンから「ホーム画面に追加」して起動すると、Safari のバーが消えて全画面で見られます。</p>
+
+  <h2>段ボールVRゴーグルの作り方</h2>
+  <p>iPhone 15(本体 147.6 × 71.6 × 7.8 mm)向けの寸法の目安です。レンズによって最適な寸法は変わるので、<b>まずレンズの焦点距離を確認</b>してください。</p>
+  <div class="wrap"><table>
+    <tr><th>材料</th><td>段ボール(厚さ約3mm)、凸レンズ2枚(直径25〜37mm、焦点距離40〜45mm程度のもの。「Cardboard互換レンズ」などの名前で売られています)、面ファスナーか輪ゴム、カッター、定規、両面テープ</td></tr>
+    <tr><th>箱の内寸</th><td>横 150mm × 縦 75mm × 奥行き 約45mm(レンズからスマホ画面まで)</td></tr>
+    <tr><th>レンズ穴</th><td>左右の中心の間隔を<b>64mm</b>(箱の中心から左右に32mmずつ)。高さは縦の真ん中。穴の直径はレンズに合わせます。</td></tr>
+    <tr><th>鼻の切り欠き</th><td>顔側の下の中央に、幅30mm × 高さ30mmほど</td></tr>
+    <tr><th>スマホの固定</th><td>背面をフタにして、スマホを画面がレンズ側になるように入れ、面ファスナーで閉じます</td></tr>
+  </table></div>
+  <p></p>
+  <p class="note"><b>ピントが合わないとき:</b> ピントはスマホとレンズの距離で決まります。スマホの位置を前後に動かせるように作り、画面の文字が一番くっきり見える位置で固定してください(目安は±5mm)。調整パネルで、左右のレンズの中心の間隔(mm)も入力できます。</p>
 </main>
 </body>
 </html>

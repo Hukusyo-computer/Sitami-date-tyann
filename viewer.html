@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>VR180 ビューア</title>
+<meta name="apple-mobile-web-app-title" content="下見デートちゃん">
+<title>下見デートちゃん ビューア</title>
 <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: -apple-system, "Hiragino Sans", sans-serif; }
@@ -16,6 +17,12 @@
   #ui input { display: none; }
   #ui a { color: #9fc3e6; margin-left: auto; }
   #msg { flex-basis: 100%; font-size: 13px; color: #aab8c6; }
+  #spots { flex-basis: 100%; display: flex; gap: 8px; overflow-x: auto; }
+  #spots button { white-space: nowrap; }
+  #spots button.on { background: #ff6f9f; border-color: #ff6f9f; color: #2a0a17; font-weight: 700; }
+  #panel { flex-basis: 100%; display: none; flex-direction: column; gap: 10px; font-size: 14px; }
+  #panel.open { display: flex; }
+  #ui #panel input { display: block; width: 100%; }
   body.vr #ui { display: none; }
   #rotate { display: none; position: fixed; inset: 0; z-index: 20; background: #000; color: #fff; align-items: center; justify-content: center; font-size: 20px; }
   @media (orientation: portrait) { body.vr #rotate { display: flex; } }
@@ -30,11 +37,18 @@
 </a-scene>
 
 <div id="ui">
-  <label>ファイルを選ぶ<input id="file" type="file" accept="image/*,video/*"></label>
+  <div id="spots"></div>
+  <label>自分のVR180を開く<input id="file" type="file" accept="image/*,video/*"></label>
   <button id="play" hidden>再生 / 停止</button>
+  <button id="adj">調整</button>
   <button id="enter" class="main">ゴーグルで見る</button>
   <a href="index.html">トップへ</a>
-  <div id="msg">左右並び(Side-by-Side)の VR180 画像・動画に対応。ファイル未選択ならテスト画像を表示します。</div>
+  <div id="panel">
+    <div>左右のレンズの中心の間隔: <b id="spacingv"></b> mm(ものさしで測って合わせる)<input id="spacing" type="range" min="54" max="72" step="0.5"></div>
+    <div>映像の広さ: <b id="fovv"></b>°(大きいほど広い範囲が見える)<input id="fov" type="range" min="50" max="100" step="1"></div>
+    <div>ピントはスマホとレンズの距離で決まります。テスト画像の文字が一番くっきり読める位置に合わせてください。</div>
+  </div>
+  <div id="msg">スポットを選んで「ゴーグルで見る」を押してください。</div>
 </div>
 <div id="rotate">スマホを横向きにしてください</div>
 
@@ -52,10 +66,11 @@ function testPattern() {
       x.beginPath(); x.moveTo(ox + i * 128, 0); x.lineTo(ox + i * 128, 1024); x.stroke();
       x.beginPath(); x.moveTo(ox, i * 128); x.lineTo(ox + 1024, i * 128); x.stroke();
     }
-    [[512, 512, 110, 18, '#8ecae6'], [256, 400, 70, 6, '#e9a23b'], [768, 640, 70, 0, '#b5e48c']].forEach(([px, py, r, d, col]) => {
+    [[512, 512, 110, 6, '#8ecae6'], [256, 400, 70, 3, '#e9a23b'], [768, 640, 70, 0, '#b5e48c']].forEach(([px, py, r, d, col]) => {
       x.fillStyle = col; x.beginPath(); x.arc(ox + px + s * d, py, r, 0, 7); x.fill();
     });
     x.fillStyle = '#fff'; x.font = '48px sans-serif'; x.fillText(eye ? '右目' : '左目', ox + 40, 80);
+    x.font = '26px sans-serif'; x.fillText('この文字がくっきり読めればピントOK', ox + 40, 130);
   });
   return c;
 }
@@ -67,7 +82,7 @@ AFRAME.registerComponent('vr180', {
     this.THREE = THREE;
     this.stereoOn = false;
     this.stereo = new THREE.StereoCamera();   // 左右の目用カメラを作ってくれる
-    this.stereo.aspect = 0.5;                 // 画面の半分ずつ使う
+    this.stereo.aspect = 0.5; this.stereo.eyeSep = 0; this.loadCfg();                 // 画面の半分ずつ使う
     this.group = new THREE.Group();
     this.el.object3D.add(this.group);
     this.makeEye(1, 0);     // layer1 = 左目用の半球(画像の左半分)
@@ -104,10 +119,14 @@ AFRAME.registerComponent('vr180', {
     const THREE = this.THREE, self = this, r = this.el.renderer;
     const orig = r.render.bind(r), size = new THREE.Vector2();
     r.render = function (scene, cam) {
+      if (cam.fov !== self.cfg.fov) { cam.fov = self.cfg.fov; cam.updateProjectionMatrix(); }
       if (!self.stereoOn) { cam.layers.enable(1); return orig(scene, cam); }   // 通常: 左目の画像だけ表示
       r.getSize(size);
       scene.updateMatrixWorld();
       self.stereo.update(cam);
+      const half = 70, f = (half / 2 - self.cfg.spacing / 2) / half;   // half: iPhone 15 の画面の半分の幅(mm)
+      self.stereo.cameraL.projectionMatrix.elements[8] = -2 * f;       // 左右の画像を、レンズの中心に合わせて内側へ寄せる
+      self.stereo.cameraR.projectionMatrix.elements[8] = 2 * f;
       const ac = r.autoClear;
       r.autoClear = false; r.setScissorTest(false); r.clear(); r.setScissorTest(true);
       r.setScissor(0, 0, size.x / 2, size.y);          r.setViewport(0, 0, size.x / 2, size.y);          orig(scene, self.stereo.cameraL);
@@ -116,36 +135,80 @@ AFRAME.registerComponent('vr180', {
     };
   },
 
+  loadCfg() {
+    this.cfg = { spacing: 64, fov: 70 };
+    try { Object.assign(this.cfg, JSON.parse(localStorage.getItem('shitami-cfg') || '{}')); } catch (e) {}
+  },
+  setCfg(k, v) {
+    this.cfg[k] = v;
+    try { localStorage.setItem('shitami-cfg', JSON.stringify(this.cfg)); } catch (e) {}
+  },
+
   setStereo(on) { this.stereoOn = on; this.el.resize && this.el.resize(); }
 });
 
-// ---- 画面操作 ----
+// ---- 下見スポット(写真ができたら src にパスを書く。例: src: 'photos/dino.jpg') ----
+const SPOTS = [
+  { id: 'dino',    name: '恐竜博物館',       src: '' },
+  { id: 'rainbow', name: 'レインボーライン', src: '' },
+  { id: 'tojinbo', name: '東尋坊',           src: '' },
+  { id: 'zoo',     name: '西山動物園',       src: '' }
+];
 const scene = document.getElementById('scene');
 const vr = () => scene.components.vr180;
-const video = { el: null };
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; };
+let videoEl = null;
 
-document.getElementById('file').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  const url = URL.createObjectURL(f), THREE = AFRAME.THREE;
-  if (video.el) { video.el.pause(); video.el = null; }
-  document.getElementById('play').hidden = !f.type.startsWith('video');
-  if (f.type.startsWith('video')) {
+function showMedia(url, isVideo) {
+  const THREE = AFRAME.THREE;
+  if (videoEl) { videoEl.pause(); videoEl = null; }
+  $('play').hidden = !isVideo;
+  if (isVideo) {
     const v = document.createElement('video');
     v.src = url; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', '');
     v.play().catch(() => {});
-    video.el = v;
+    videoEl = v;
     vr().setTexture(new THREE.VideoTexture(v));
   } else {
-    new THREE.TextureLoader().load(url, t => vr().setTexture(t));
+    new THREE.TextureLoader().load(url, t => vr().setTexture(t), undefined, () => say('画像を読み込めませんでした'));
   }
+}
+
+function pickSpot(s) {
+  document.querySelectorAll('#spots button').forEach(b => b.classList.toggle('on', b.dataset.id === s.id));
+  if (s.src) { say(s.name); showMedia(s.src, /\.(mp4|mov|webm)$/i.test(s.src)); return; }
+  say(s.name + 'の写真は準備中です。いまはテスト画像を表示しています。');
+  if (videoEl) { videoEl.pause(); videoEl = null; }
+  $('play').hidden = true;
+  vr().setTexture(new AFRAME.THREE.CanvasTexture(testPattern()));
+}
+SPOTS.forEach(s => {
+  const b = document.createElement('button');
+  b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => pickSpot(s);
+  $('spots').appendChild(b);
 });
 
-document.getElementById('play').onclick = () => { if (video.el) video.el.paused ? video.el.play() : video.el.pause(); };
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  document.querySelectorAll('#spots button').forEach(b => b.classList.remove('on'));
+  say(f.name);
+  showMedia(URL.createObjectURL(f), f.type.startsWith('video'));
+});
+$('play').onclick = () => { if (videoEl) videoEl.paused ? videoEl.play() : videoEl.pause(); };
+$('adj').onclick = () => $('panel').classList.toggle('open');
+$('enter').onclick = () => { document.body.classList.add('vr'); vr().setStereo(true); };
 
-document.getElementById('enter').onclick = () => {
-  document.body.classList.add('vr');
-  vr().setStereo(true);
-};
+function init() {
+  ['spacing', 'fov'].forEach(k => {
+    const el = $(k), out = $(k + 'v');
+    el.value = vr().cfg[k]; out.textContent = el.value;
+    el.oninput = () => { vr().setCfg(k, +el.value); out.textContent = el.value; };
+  });
+  const s = SPOTS.find(x => x.id === new URLSearchParams(location.search).get('spot'));
+  if (s) pickSpot(s);
+}
+scene.hasLoaded ? init() : scene.addEventListener('loaded', init);
 
 // VRモード中は画面を素早く2回タップで戻る
 let lastTap = 0;
